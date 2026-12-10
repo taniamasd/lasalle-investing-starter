@@ -1,5 +1,7 @@
 # LaSalle Investing · repositorio de partida
 
+Documentación completa de arquitectura, datos, ETL, calidad, selección, API, pruebas y despliegue: [DOCUMENTACION.md](DOCUMENTACION.md).
+
 Base común de los proyectos del curso: **datos ya descargados, ETL de referencia, selección Top 3 y API funcional**. Se mantiene el mismo código de selección inicial para todos. Cambiar la estrategia es opcional.
 
 La plataforma del campeonato la mantiene el profesor. Quien quiera colaborar puede proponer mejoras mediante issues y pull requests en [el repositorio de la plataforma](https://github.com/ericbellet/proyecto_lasalle_2026_2027). Esa colaboración es voluntaria.
