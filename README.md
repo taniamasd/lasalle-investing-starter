@@ -154,11 +154,6 @@ docker run --rm -p 8000:8000 mi-api-inversion
 
 Elige un alojamiento que sirva esa API por HTTPS y conserva el artefacto después de reiniciar. No se incluye un despliegue automático ni se contrata un servicio. La URL pública debe devolver directamente el JSON, sin login ni una página HTML. Entrega al profesor tu nombre y la URL completa de `/api/predictions`.
 
-## Continuidad de los RA
-
-- **RA1:** inspeccionar y adaptar el ETL, justificar el lake, aplicar calidad e investigar fuentes. La selección común ya está resuelta; cambiarla es opcional.
-- **RA2:** cargar el warehouse, entrenar y evaluar ML frente a la versión `v1` que hayas conservado.
-- **RA3:** añadir herramientas y agentes, evaluar frente a `v2` y conservar el contrato de la API.
 
 ## 10. Desarrollo realizado
 ### 10.1. Data Lake y ETL
@@ -217,17 +212,14 @@ Documentación oficial:
 
 ### 10.4. API y persistencia
 
-Se ha comprobado que:
+### 10.4 API y persistencia
 
-- La API publica nueve selecciones mediante `GET /api/predictions`.
-- Las predicciones se conservan después de detener y reiniciar el servidor.
-- Dos consultas consecutivas devuelven exactamente la misma respuesta JSON, incluido `generated_at`.
-
-La API se ejecuta localmente mediante:
-
-```bash
-uv run uvicorn app:app --reload
-```
+- API desplegada públicamente en Render.
+- Documentación Swagger: https://lasalle-investing-starter.onrender.com/docs
+- Endpoint público GET: https://lasalle-investing-starter.onrender.com/api/predictions
+- La API devuelve las 9 selecciones publicadas (3 por horizonte: 1W, 1M y 3M).
+- Se ha comprobado que dos consultas consecutivas devuelven el mismo JSON, incluido `generated_at`.
+- El artefacto de predicciones se conserva como parte del proyecto.
 
 ### 10.5. Pruebas automáticas
 
@@ -246,3 +238,10 @@ Resultado: **6 pruebas superadas**.
 - Incorporar evidencias finales de ejecución y despliegue.
 
 El almacenamiento local cumple la opción básica del proyecto; el almacenamiento cloud es opcional.
+
+
+## Continuidad de los RA
+
+- **RA1:** inspeccionar y adaptar el ETL, justificar el lake, aplicar calidad e investigar fuentes. La selección común ya está resuelta; cambiarla es opcional.
+- **RA2:** cargar el warehouse, entrenar y evaluar ML frente a la versión `v1` que hayas conservado.
+- **RA3:** añadir herramientas y agentes, evaluar frente a `v2` y conservar el contrato de la API.
