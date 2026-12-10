@@ -159,3 +159,90 @@ Elige un alojamiento que sirva esa API por HTTPS y conserva el artefacto despué
 - **RA1:** inspeccionar y adaptar el ETL, justificar el lake, aplicar calidad e investigar fuentes. La selección común ya está resuelta; cambiarla es opcional.
 - **RA2:** cargar el warehouse, entrenar y evaluar ML frente a la versión `v1` que hayas conservado.
 - **RA3:** añadir herramientas y agentes, evaluar frente a `v2` y conservar el contrato de la API.
+
+## 10. Desarrollo realizado
+### 10.1. Data Lake y ETL
+
+Se ha desarrollado y ejecutado un proceso ETL con PySpark sobre el snapshot histórico de Yahoo Finance.
+
+- 10 empresas analizadas: AAPL, MSFT, NVDA, META, GOOGL, AMZN, TSLA, JPM, V y NFLX.
+- 1.420 registros de precios diarios.
+- Periodo del snapshot: del 01/04/2026 al 22/10/2026.
+- Datos originales conservados en `lake/raw/yahoo/`, con manifiesto y huellas SHA-256.
+- Datos limpios almacenados en Parquet en `lake/clean/prices/`, particionados por año y mes.
+- Variables derivadas almacenadas en `lake/curated/features/`, particionadas por fecha del snapshot.
+- Relectura de Parquet comprobada: 1.420 registros recuperados.
+
+El informe de ejecución se conserva en `reports/quality.json`.
+
+### 10.2. Calidad de los datos
+
+Se han realizado comprobaciones de integridad, valores nulos, fechas, precios y duplicados.
+
+También se ha ejecutado una prueba de fallo controlado sobre una copia de los datos, sin modificar los originales:
+
+- 1 cierre nulo detectado.
+- 1.419 registros válidos.
+- Prueba superada.
+
+El resultado se ha comprobado mediante `test_fallo_controlado.py`.
+
+### 10.3. Investigación y comparación de fuentes alternativas
+
+Se han investigado y probado tres proveedores:
+
+**Yahoo Finance**
+- Fuente del snapshot inicial.
+- Descarga de históricos diarios mediante el endpoint Chart.
+- Conservación de respuestas JSON originales y manifiesto de procedencia.
+
+**Alpha Vantage**
+- Consulta de la serie diaria de Apple (AAPL).
+- Se obtuvieron 100 registros mediante el plan gratuito y la opción `outputsize=compact`.
+- Se encontraron 81 fechas coincidentes con el snapshot de Yahoo Finance.
+- Las diferencias porcentuales observadas fueron extremadamente pequeñas.
+- Evidencias: `reports/alpha_vantage_aapl.csv` y `reports/source_comparison.csv`.
+
+Requiere una clave API, que se configura mediante `.env` y no debe publicarse en GitHub.
+
+**SEC EDGAR**
+- Consulta de Company Facts para Apple Inc. (CIK 0000320193).
+- Se obtuvieron 609 registros correspondientes a conceptos financieros como activos, ingresos y beneficio neto.
+- Es una fuente complementaria de información fundamental y regulatoria, no un proveedor de cotizaciones diarias.
+- Evidencias: `lake/raw/sec_edgar/CIK0000320193.json` y `reports/sec_edgar_aapl.csv`.
+
+Documentación oficial:
+- [Alpha Vantage](https://www.alphavantage.co/documentation/)
+- [SEC EDGAR APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
+
+### 10.4. API y persistencia
+
+Se ha comprobado que:
+
+- La API publica nueve selecciones mediante `GET /api/predictions`.
+- Las predicciones se conservan después de detener y reiniciar el servidor.
+- Dos consultas consecutivas devuelven exactamente la misma respuesta JSON, incluido `generated_at`.
+
+La API se ejecuta localmente mediante:
+
+```bash
+uv run uvicorn app:app --reload
+```
+
+### 10.5. Pruebas automáticas
+
+Se han ejecutado las pruebas del repositorio:
+
+```bash
+uv run pytest -q
+```
+
+Resultado: **6 pruebas superadas**.
+
+### 10.6. Aspectos pendientes
+
+- Desplegar la API en un servicio accesible mediante HTTPS.
+- Documentar la URL pública definitiva de `/api/predictions`.
+- Incorporar evidencias finales de ejecución y despliegue.
+
+El almacenamiento local cumple la opción básica del proyecto; el almacenamiento cloud es opcional.
