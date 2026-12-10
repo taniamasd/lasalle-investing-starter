@@ -152,10 +152,10 @@ docker build -t mi-api-inversion .
 docker run --rm -p 8000:8000 mi-api-inversion
 ```
 
-Elige un alojamiento que sirva esa API por HTTPS y conserva el artefacto después de reiniciar. No se incluye un despliegue automático ni se contrata un servicio. La URL pública debe devolver directamente el JSON, sin login ni una página HTML. Entrega al profesor tu nombre y la URL completa de `/api/predictions`.
-
+Elige un alojamiento que sirva esa API por HTTPS y conserva el artefacto después de reiniciar. La URL pública debe devolver directamente el JSON, sin login ni una página HTML. Entrega al profesor tu nombre y la URL completa de `/api/predictions`.
 
 ## 10. Desarrollo realizado
+
 ### 10.1. Data Lake y ETL
 
 Se ha desarrollado y ejecutado un proceso ETL con PySpark sobre el snapshot histórico de Yahoo Finance.
@@ -180,11 +180,22 @@ También se ha ejecutado una prueba de fallo controlado sobre una copia de los d
 - 1.419 registros válidos.
 - Prueba superada.
 
-El resultado se ha comprobado mediante `test_fallo_controlado.py`.
+El script que reproduce esta prueba es `test_fallo_controlado.py`.
 
 ### 10.3. Investigación y comparación de fuentes alternativas
 
 Se han investigado y probado tres proveedores:
+
+| Criterio | Yahoo Finance | Alpha Vantage | SEC EDGAR |
+|---|---|---|---|
+| Tipo de datos | Cotizaciones de mercado | Cotizaciones de mercado | Información financiera y regulatoria |
+| Datos utilizados | Históricos diarios | Serie diaria de AAPL | Company Facts de Apple |
+| Frecuencia | Diaria | Diaria | Según publicación de informes y presentaciones |
+| Histórico | Según instrumento y disponibilidad del proveedor | La consulta realizada utilizó `outputsize=compact` | Histórico de datos XBRL publicados por las empresas |
+| Autenticación | La descarga utilizada no requirió clave API | Requiere clave API | No requiere clave API; requiere identificar la aplicación mediante User-Agent |
+| Cuotas y límites | Acceso sujeto a disponibilidad y condiciones del servicio | El plan gratuito tiene límites de solicitudes | Límites de acceso y uso razonable publicados por la SEC |
+| Facilidad de descarga | Acceso sencillo mediante el adaptador utilizado | Consulta HTTP mediante API key | API pública con respuestas JSON |
+| Condiciones de uso | Revisar las condiciones de Yahoo Finance | Revisar documentación y condiciones del plan | Datos públicos sujetos a las condiciones de acceso de la SEC |
 
 **Yahoo Finance**
 - Fuente del snapshot inicial.
@@ -197,8 +208,7 @@ Se han investigado y probado tres proveedores:
 - Se encontraron 81 fechas coincidentes con el snapshot de Yahoo Finance.
 - Las diferencias porcentuales observadas fueron extremadamente pequeñas.
 - Evidencias: `reports/alpha_vantage_aapl.csv` y `reports/source_comparison.csv`.
-
-Requiere una clave API, que se configura mediante `.env` y no debe publicarse en GitHub.
+- Requiere una clave API, que se configura mediante `.env` y no debe publicarse en GitHub.
 
 **SEC EDGAR**
 - Consulta de Company Facts para Apple Inc. (CIK 0000320193).
@@ -206,20 +216,21 @@ Requiere una clave API, que se configura mediante `.env` y no debe publicarse en
 - Es una fuente complementaria de información fundamental y regulatoria, no un proveedor de cotizaciones diarias.
 - Evidencias: `lake/raw/sec_edgar/CIK0000320193.json` y `reports/sec_edgar_aapl.csv`.
 
+La comparación muestra que Yahoo Finance y Alpha Vantage permiten trabajar con cotizaciones históricas, mientras que SEC EDGAR aporta información fundamental y regulatoria. Por tanto, las tres fuentes son complementarias, pero no intercambiables.
+
 Documentación oficial:
 - [Alpha Vantage](https://www.alphavantage.co/documentation/)
 - [SEC EDGAR APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
+- [Yahoo Finance](https://finance.yahoo.com/)
 
 ### 10.4. API y persistencia
-
-### 10.4 API y persistencia
 
 - API desplegada públicamente en Render.
 - Documentación Swagger: https://lasalle-investing-starter.onrender.com/docs
 - Endpoint público GET: https://lasalle-investing-starter.onrender.com/api/predictions
 - La API devuelve las 9 selecciones publicadas (3 por horizonte: 1W, 1M y 3M).
 - Se ha comprobado que dos consultas consecutivas devuelven el mismo JSON, incluido `generated_at`.
-- El artefacto de predicciones se conserva como parte del proyecto.
+- El artefacto de predicciones se conserva en `artifacts/predictions.json` dentro del proyecto.
 
 ### 10.5. Pruebas automáticas
 
@@ -230,15 +241,6 @@ uv run pytest -q
 ```
 
 Resultado: **6 pruebas superadas**.
-
-### 10.6. Aspectos pendientes
-
-- Desplegar la API en un servicio accesible mediante HTTPS.
-- Documentar la URL pública definitiva de `/api/predictions`.
-- Incorporar evidencias finales de ejecución y despliegue.
-
-El almacenamiento local cumple la opción básica del proyecto; el almacenamiento cloud es opcional.
-
 
 ## Continuidad de los RA
 
